@@ -1,71 +1,276 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
-        <title>Stock Market Trivia</title>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>1031 Exchange Planner</title>
         <style>
+            :root {
+                color-scheme: light;
+                --bg: #f7fafc;
+                --card: #ffffff;
+                --text: #1a202c;
+                --muted: #4a5568;
+                --accent: #2563eb;
+                --accent-soft: #dbeafe;
+                --danger: #dc2626;
+                --ok: #15803d;
+                --border: #e2e8f0;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
             body {
+                margin: 0;
                 font-family: Arial, sans-serif;
+                background: var(--bg);
+                color: var(--text);
+                line-height: 1.4;
+            }
+
+            .container {
+                max-width: 1000px;
+                margin: 0 auto;
+                padding: 1rem;
+            }
+
+            h1,
+            h2,
+            h3 {
+                margin-top: 0;
+            }
+
+            .subtitle {
+                color: var(--muted);
+                margin-top: -0.25rem;
+            }
+
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                gap: 1rem;
+            }
+
+            .card {
+                background: var(--card);
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 1rem;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            }
+
+            label {
+                display: block;
+                font-weight: bold;
+                margin-bottom: 0.25rem;
+            }
+
+            input[type="date"],
+            input[type="number"] {
+                width: 100%;
+                padding: 0.6rem;
+                border: 1px solid #cbd5e1;
+                border-radius: 6px;
+                margin-bottom: 0.75rem;
+                font-size: 0.95rem;
+            }
+
+            button {
+                background: var(--accent);
+                color: white;
+                border: none;
+                border-radius: 6px;
+                padding: 0.6rem 0.9rem;
+                cursor: pointer;
+                font-size: 0.95rem;
+            }
+
+            button:hover {
+                filter: brightness(0.95);
+            }
+
+            .timeline-row {
+                display: flex;
+                justify-content: space-between;
+                gap: 1rem;
+                border-bottom: 1px dashed var(--border);
+                padding: 0.5rem 0;
+            }
+
+            .timeline-row:last-child {
+                border-bottom: none;
+            }
+
+            .date {
+                font-weight: bold;
+            }
+
+            .good {
+                color: var(--ok);
+                font-weight: bold;
+            }
+
+            .bad {
+                color: var(--danger);
+                font-weight: bold;
+            }
+
+            .checklist {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+            }
+
+            .checklist li {
+                margin-bottom: 0.4rem;
+            }
+
+            .muted {
+                color: var(--muted);
+                font-size: 0.9rem;
+            }
+
+            .notice {
+                margin-top: 1rem;
+                padding: 0.75rem;
+                border-radius: 6px;
+                background: var(--accent-soft);
+                border: 1px solid #bfdbfe;
+                color: #1e3a8a;
+                font-size: 0.9rem;
             }
         </style>
     </head>
     <body>
-        <h1>Welcome to Stock Market Trivia!</h1>
-        <p>Test your mettle...</p>
+        <div class="container">
+            <h1>1031 Exchange Planner</h1>
+            <p class="subtitle">Plan deadlines, estimate reinvestment targets, and track completion steps.</p>
 
-        <div id="questionContainer">
-            <!-- JavaScript will insert questions here -->
+            <div class="grid">
+                <section class="card">
+                    <h2>1) Key Dates</h2>
+                    <label for="closeDate">Relinquished Property Closing Date</label>
+                    <input id="closeDate" type="date" />
+                    <button id="calculateDatesBtn">Calculate 45/180-Day Deadlines</button>
+                    <div id="timelineOutput" style="margin-top: 0.8rem;"></div>
+                </section>
+
+                <section class="card">
+                    <h2>2) Exchange Value Targets</h2>
+                    <label for="salePrice">Sale Price of Relinquished Property ($)</label>
+                    <input id="salePrice" type="number" min="0" step="0.01" placeholder="e.g. 850000" />
+
+                    <label for="debtPaidOff">Debt Paid Off at Sale ($)</label>
+                    <input id="debtPaidOff" type="number" min="0" step="0.01" placeholder="e.g. 250000" />
+
+                    <label for="sellingCosts">Selling Costs / Commissions ($)</label>
+                    <input id="sellingCosts" type="number" min="0" step="0.01" placeholder="e.g. 45000" />
+
+                    <button id="calculateTargetsBtn">Estimate Replacement Requirements</button>
+                    <div id="targetsOutput" style="margin-top: 0.8rem;"></div>
+                </section>
+
+                <section class="card">
+                    <h2>3) Checklist</h2>
+                    <ul class="checklist" id="taskList">
+                        <li><label><input type="checkbox" /> Engage Qualified Intermediary (before closing)</label></li>
+                        <li><label><input type="checkbox" /> Confirm investment/business-use eligibility</label></li>
+                        <li><label><input type="checkbox" /> Identify replacement property(ies) by day 45</label></li>
+                        <li><label><input type="checkbox" /> Execute purchase by day 180</label></li>
+                        <li><label><input type="checkbox" /> Coordinate lender/title/tax advisor documentation</label></li>
+                    </ul>
+                    <p id="progressText" class="muted" style="margin-top: 0.75rem;">0 of 5 tasks completed.</p>
+                </section>
+            </div>
+
+            <div class="notice">
+                <strong>Important:</strong> This planning tool is for education/organization only and not legal or tax advice.
+                Always verify your exchange structure and deadlines with a Qualified Intermediary, CPA, and attorney.
+            </div>
         </div>
 
-        <button id="nextButton">Next Question</button>
-        <div id="result"></div>
-        
         <script>
-            const questions = [
-                {
-                    question: "What is a bull market?",
-                    choices: ["A market with declining stock prices", "A market with increasing stock prices", "A market with stable stock prices", "None of the above"],
-                    correctAnswer: "A market with increasing stock prices"
-                },
-                // Add more questions as needed...
-            ];
+            function addDays(date, days) {
+                const result = new Date(date);
+                result.setDate(result.getDate() + days);
+                return result;
+            }
 
-            let currentQuestionIndex = 0;
-
-            function showQuestion() {
-                const questionElement = document.getElementById('questionContainer');
-                const question = questions[currentQuestionIndex];
-
-                questionElement.innerHTML = '';
-                questionElement.innerHTML = '<h2>' + question.question + '</h2>';
-
-                question.choices.forEach((choice, index) => {
-                    questionElement.innerHTML += '<input type="radio" name="choice" id="choice' + index + '" value="' + choice + '"><label for="choice' + index + '">' + choice + '</label><br>';
+            function formatDate(date) {
+                return date.toLocaleDateString(undefined, {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
                 });
             }
 
-            document.getElementById('nextButton').addEventListener('click', function() {
-                const selectedChoiceElement = document.querySelector('input[name="choice"]:checked');
-                if (!selectedChoiceElement) {
-                    alert('Please select an answer before continuing!');
+            function parseMoney(value) {
+                const num = Number(value);
+                return Number.isFinite(num) && num >= 0 ? num : 0;
+            }
+
+            function money(value) {
+                return value.toLocaleString(undefined, {
+                    style: 'currency',
+                    currency: 'USD',
+                    maximumFractionDigits: 0
+                });
+            }
+
+            document.getElementById('calculateDatesBtn').addEventListener('click', function () {
+                const closeDateValue = document.getElementById('closeDate').value;
+                const output = document.getElementById('timelineOutput');
+
+                if (!closeDateValue) {
+                    output.innerHTML = '<p class="bad">Please pick a closing date first.</p>';
                     return;
                 }
-                const selectedChoice = selectedChoiceElement.value;
-                if (selectedChoice === questions[currentQuestionIndex].correctAnswer) {
-                    document.getElementById('result').textContent = 'Correct!';
-                } else {
-                    document.getElementById('result').textContent = 'Incorrect. The correct answer was: ' + questions[currentQuestionIndex].correctAnswer;
-                }
-                currentQuestionIndex++;
-                if (currentQuestionIndex < questions.length) {
-                    showQuestion();
-                } else {
-                    document.getElementById('nextButton').disabled = true;
-                    document.getElementById('result').textContent += ' End of quiz. Thanks for playing!';
-                }
+
+                const closeDate = new Date(closeDateValue + 'T00:00:00');
+                const idDeadline = addDays(closeDate, 45);
+                const completionDeadline = addDays(closeDate, 180);
+
+                output.innerHTML = `
+                    <div class="timeline-row"><span>Closing date</span><span class="date">${formatDate(closeDate)}</span></div>
+                    <div class="timeline-row"><span>45-day identification deadline</span><span class="date">${formatDate(idDeadline)}</span></div>
+                    <div class="timeline-row"><span>180-day exchange completion deadline</span><span class="date">${formatDate(completionDeadline)}</span></div>
+                    <p class="muted">Deadlines are calendar-day based and can be impacted by tax return due dates.</p>
+                `;
             });
 
-            showQuestion();
+            document.getElementById('calculateTargetsBtn').addEventListener('click', function () {
+                const salePrice = parseMoney(document.getElementById('salePrice').value);
+                const debtPaidOff = parseMoney(document.getElementById('debtPaidOff').value);
+                const sellingCosts = parseMoney(document.getElementById('sellingCosts').value);
+
+                const netEquity = Math.max(salePrice - debtPaidOff - sellingCosts, 0);
+                const minReplacementValue = salePrice;
+                const minNewDebtOrCash = Math.max(salePrice - debtPaidOff, 0);
+
+                const output = document.getElementById('targetsOutput');
+                output.innerHTML = `
+                    <div class="timeline-row"><span>Estimated net exchange equity</span><span class="good">${money(netEquity)}</span></div>
+                    <div class="timeline-row"><span>Target replacement purchase value (or greater)</span><span class="date">${money(minReplacementValue)}</span></div>
+                    <div class="timeline-row"><span>Debt replacement + additional cash target</span><span class="date">${money(minNewDebtOrCash)}</span></div>
+                    <p class="muted">General planning guideline: to defer all gain, reinvest all net proceeds and replace debt with equal/higher debt or new cash.</p>
+                `;
+            });
+
+            const checkboxes = Array.from(document.querySelectorAll('#taskList input[type="checkbox"]'));
+            const progressText = document.getElementById('progressText');
+
+            function refreshProgress() {
+                const done = checkboxes.filter((box) => box.checked).length;
+                progressText.textContent = `${done} of ${checkboxes.length} tasks completed.`;
+            }
+
+            checkboxes.forEach((box) => {
+                box.addEventListener('change', refreshProgress);
+            });
+
+            refreshProgress();
         </script>
     </body>
 </html>
